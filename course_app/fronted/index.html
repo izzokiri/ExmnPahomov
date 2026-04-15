@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Курсы повышения квалификации</title>
+    <title>Курсы повышения квалификации</title>
+    <style>
+        body { font-family: Arial; margin: 20px; }
+        div { margin: 10px 0; }
+        input, button { margin: 5px; padding: 8px; }
+        ul { list-style: none; padding: 0; }
+        li { background: #f0f0f0; margin: 5px; padding: 10px; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <h1>Управление курсами</h1>
+
+    <div>
+        <h3>Добавить курс</h3>
+        <input type="text" id="title" placeholder="Название">
+        <input type="text" id="desc" placeholder="Описание">
+        <input type="number" id="duration" placeholder="Часы">
+        <button onclick="createCourse()">Создать</button>
+    </div>
+
+    <h3>Список курсов</h3>
+    <ul id="courseList"></ul>
+
+    <script>
+        const API = 'http://127.0.0.1:8000';
+
+        async function loadCourses() {
+            const res = await fetch(`${API}/courses`);
+            const courses = await res.json();
+            const list = document.getElementById('courseList');
+            list.innerHTML = '';
+            courses.forEach(c => {
+                const li = document.createElement('li');
+                li.innerHTML = `<strong>${c.title}</strong> (${c.duration_hours} ч) — ${c.description}
+                    <button onclick="deleteCourse(${c.id})">Удалить</button>`;
+                list.appendChild(li);
+            });
+        }
+
+        async function createCourse() {
+            const title = document.getElementById('title').value;
+            const desc = document.getElementById('desc').value;
+            const duration = document.getElementById('duration').value;
+            await fetch(`${API}/courses`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({title, description: desc, duration_hours: parseInt(duration)})
+            });
+            loadCourses();
+            document.getElementById('title').value = '';
+            document.getElementById('desc').value = '';
+            document.getElementById('duration').value = '';
+        }
+
+        async function deleteCourse(id) {
+            await fetch(`${API}/courses/${id}`, {method: 'DELETE'});
+            loadCourses();
+        }
+
+        loadCourses();
+    </script>
+</body>
+</html>
